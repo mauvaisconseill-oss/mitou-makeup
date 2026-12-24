@@ -4,12 +4,6 @@
 const SUPABASE_URL = "https://cayadmbypnfukskotrma.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNheWFkbWJ5cG5mdWtza290cm1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0OTcxODIsImV4cCI6MjEwMzA3MzE4Mn0._j5jQ1kXYOz5NhJLBsRlGXI8HEBRMQCo3ka3QrjYUe0";
 
-/* ★★★ EmailJS — mets tes vrais identifiants ici ★★★ */
-const EMAILJS_PUBLIC_KEY = "bCBYuvyqokoudzupP";
-const EMAILJS_SERVICE_ID = "service_sa3nlab";
-const EMAILJS_TEMPLATE_ACCEPT_SLOT = "template_zesivlq";      // "Invitée acceptée"
-const EMAILJS_TEMPLATE_ACCEPT_FORMATION = "template_c3yqwma"; // "Formation acceptée"
-
 let supabaseClient = null;
 try{
   if(window.supabase && typeof window.supabase.createClient === 'function'){
@@ -17,11 +11,6 @@ try{
   }
 }catch(e){
   console.warn('Supabase : initialisation impossible.', e);
-}
-try{
-  if(window.emailjs) emailjs.init(EMAILJS_PUBLIC_KEY);
-}catch(e){
-  console.warn('EmailJS : initialisation impossible.', e);
 }
 
 /* ---------- toast discret (remplace les popups natives pour les confirmations) ---------- */
@@ -366,16 +355,10 @@ function renderColumn(bodyId, countId, list){
 
 /* ---------- envoi email à l'acceptation ---------- */
 async function envoyerEmailAcceptation(card){
-  if(!window.emailjs) return;
-  const templateId = card.type === 'formation' ? EMAILJS_TEMPLATE_ACCEPT_FORMATION : EMAILJS_TEMPLATE_ACCEPT_SLOT;
-  const params = {
-    to_name: card.name || '',
-    to_email: card.email || '',
-    date: fmtDate(card.date),
-    heure: card.heure || '',
-    lieu: card.deplacement ? (card.adresse || 'à votre domicile') : 'chez Mitou Makeup'
-  };
-  await emailjs.send(EMAILJS_SERVICE_ID, templateId, params);
+  const { error } = await supabaseClient.functions.invoke('send-acceptance-email', {
+    body: { reservationId: card.id }
+  });
+  if(error) throw error;
 }
 
 /* ---------- mise à jour statut ---------- */
@@ -395,7 +378,7 @@ async function updateStatus(card, newStatus){
         showToast(`Rendez-vous confirmé ✅ — ${card.name || 'la cliente'} a bien été acceptée`, 'success');
       }catch(e){
         console.error('Email non envoyé :', e);
-        showToast('Rendez-vous confirmé ✅ — e-mail non envoyé', 'success');
+        showToast('Rendez-vous confirmé, mais e-mail non envoyé', 'danger');
       }
     } else if(newStatus === 'acceptée'){
       showToast(`Demande acceptée ✅ — ${card.name || 'cette personne'}`, 'success');
