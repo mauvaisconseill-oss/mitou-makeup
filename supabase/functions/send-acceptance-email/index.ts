@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
 
     const { data: reservation, error: reservationError } = await db
       .from("reservations")
-      .select("id, nom, email, prestation, date_rdv, heure_rdv, status, type, deplacement, adresse")
+      .select("id, nom, email, prestation, date_rdv, heure_rdv, status, type")
       .eq("id", reservationId)
       .single();
 
@@ -95,9 +95,6 @@ Deno.serve(async (req) => {
       : "";
 
     const heure = String(reservation.heure_rdv ?? "");
-    const lieu = reservation.deplacement === "oui"
-      ? String(reservation.adresse || "à votre domicile")
-      : "chez Mitou Makeup";
     const isFormation = reservation.type === "formation";
 
     const subject = isFormation
@@ -114,7 +111,7 @@ Nous sommes ravies de vous accueillir pour cette journée dédiée à l’appren
 
 📅 Date : ${date}
 🕐 Horaire : ${heure}
-📍 Lieu : ${lieu}
+📍 Lieu : communiqué sur Instagram
 
 Le reste de la somme sera à régler en espèces le premier jour de la formation.
 
@@ -148,7 +145,7 @@ Mitou Makeup 💕`;
 <p>Nous sommes ravies de vous accueillir pour cette journée dédiée à l’apprentissage, au partage et à la mise en pratique de différentes techniques de maquillage.</p>
 <p>📅 Date : ${escapeHtml(date)}<br>
 🕐 Horaire : ${escapeHtml(heure)}<br>
-📍 Lieu : ${escapeHtml(lieu)}</p>
+📍 Lieu : communiqué sur Instagram</p>
 <p>Le reste de la somme sera à régler en espèces le premier jour de la formation.</p>
 <p>J’ai hâte de vous retrouver et de partager avec vous mon savoir-faire et mes conseils. ✨</p>
 <p>À très bientôt !</p>
